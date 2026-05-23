@@ -1,0 +1,11 @@
+/* ── Recents blur only ───────────────────────────────── */
+.csb-recents-blur {
+  filter: blur(4px) !important;
+  transition: filter 0.3s ease !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+nav ol, nav ul {
+  transition: filter 0.3s ease;
+}

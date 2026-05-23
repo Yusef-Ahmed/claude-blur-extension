@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Sidebar Blur</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0e1a;
+      --surface: #1a1828;
+      --border: #2e2b45;
+      --accent: #7c6df0;
+      --accent2: #a78bfa;
+      --text: #e2e0f0;
+      --muted: #7a7890;
+      --on: #6ee7b7;
+      --off: #6b7280;
+    }
+
+    body {
+      width: 260px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e1b35, #14122a);
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 100px; height: 100px;
+      background: radial-gradient(circle, rgba(124,109,240,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 4px;
+      opacity: 0.8;
+    }
+
+    .header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .status-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+
+    .status-badge.on {
+      background: rgba(110, 231, 183, 0.12);
+      color: var(--on);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+    }
+
+    .status-badge.off {
+      background: rgba(107, 114, 128, 0.12);
+      color: var(--off);
+      border: 1px solid rgba(107, 114, 128, 0.2);
+    }
+
+    /* Toggle switch */
+    .toggle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toggle-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+      pointer-events: none;
+    }
+
+    .toggle-btn.enable {
+      background: linear-gradient(135deg, #5b4de0, #7c6df0);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(92, 77, 224, 0.4);
+    }
+
+    .toggle-btn.enable:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(92, 77, 224, 0.55);
+    }
+
+    .toggle-btn.disable {
+      background: linear-gradient(135deg, #2a2840, #3a3758);
+      color: var(--accent2);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .toggle-btn.disable:hover {
+      background: linear-gradient(135deg, #32304d, #45426a);
+    }
+
+    .toggle-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    .footer {
+      padding: 10px 18px 14px;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+      transition: background 0.3s;
+    }
+
+    .dot.on { background: var(--on); box-shadow: 0 0 6px var(--on); }
+    .dot.off { background: var(--off); }
+
+    .not-claude {
+      display: none;
+      padding: 14px 18px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-label">Extension</div>
+    <div class="header-title">Sidebar Blur</div>
+  </div>
+
+  <div class="body" id="main-body">
+    <div class="status-row">
+      <span class="status-label"><span class="dot off" id="dot"></span>Blur</span>
+      <span class="status-badge off" id="status-badge">Off</span>
+    </div>
+
+    <div class="toggle-wrap">
+      <button class="toggle-btn enable" id="toggle-btn">🌫️ Enable Blur</button>
+      <div class="hint">You can also toggle with the button on the Claude sidebar</div>
+    </div>
+  </div>
+
+  <div class="not-claude" id="not-claude">
+    ⚠️ Open <strong>claude.ai</strong> to use this extension.
+  </div>
+
+  <div class="divider"></div>
+  <div class="footer">claude.ai · sidebar blur v1.0</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
